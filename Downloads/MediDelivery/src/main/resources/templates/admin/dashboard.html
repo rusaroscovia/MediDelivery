@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+<nav class="navbar navbar-admin">
+    <div class="container nav-container">
+        <a th:href="@{/admin}" class="nav-brand">
+            <span class="logo-badge logo-badge-admin"><span class="logo-ring"><span class="logo-cross">+</span></span></span><span class="logo-text"><span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span><span class="logo-subtitle logo-subtitle-admin">Admin Panel</span></span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/admin}" class="nav-link active">Dashboard</a>
+            <a th:href="@{/admin/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/admin/orders}" class="nav-link">Orders</a>
+            <a th:href="@{/admin/prescriptions}" class="nav-link">Prescriptions</a>
+            <a th:href="@{/admin/users}" class="nav-link">Users</a>
+            <a th:href="@{/}" class="nav-link">← Site</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <h1>Admin Dashboard</h1>
+            <p>GOODLIFE Pharmacy Management Overview</p>
+        </div>
+
+        <div class="admin-stats">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#f3e8f7">📦</div>
+                <div class="admin-stat-info">
+                    <span class="admin-stat-number" th:text="${totalOrders}"></span>
+                    <span class="admin-stat-label">Total Orders</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#fff3e0">⏳</div>
+                <div class="admin-stat-info">
+                    <span class="admin-stat-number" th:text="${pendingOrders}"></span>
+                    <span class="admin-stat-label">Pending Orders</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#f3e8f7">💊</div>
+                <div class="admin-stat-info">
+                    <span class="admin-stat-number" th:text="${totalMedicines}"></span>
+                    <span class="admin-stat-label">Medicines</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon" style="background:#f3e8f7">👥</div>
+                <div class="admin-stat-info">
+                    <span class="admin-stat-number" th:text="${totalCustomers}"></span>
+                    <span class="admin-stat-label">Customers</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="section-header">
+                <h2>Recent Orders</h2>
+                <a th:href="@{/admin/orders}" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>District</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${recentOrders}">
+                        <td><strong th:text="${order.orderNumber}"></strong></td>
+                        <td th:text="${order.customer.fullName}"></td>
+                        <td th:text="${order.deliveryDistrict}"></td>
+                        <td th:text="'RWF ' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                                  th:text="${order.status.name().replace('_', ' ')}"></span>
+                        </td>
+                        <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-quick-links">
+            <a th:href="@{/admin/medicines/new}" class="admin-quick-card">
+                <span>➕</span>
+                <span>Add Medicine</span>
+            </a>
+            <a th:href="@{/admin/orders}" class="admin-quick-card">
+                <span>📋</span>
+                <span>Manage Orders</span>
+            </a>
+            <a th:href="@{/admin/prescriptions}" class="admin-quick-card">
+                <span>✅</span>
+                <span>Verify Prescriptions</span>
+            </a>
+            <a th:href="@{/admin/users}" class="admin-quick-card">
+                <span>👥</span>
+                <span>Manage Users</span>
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda — Admin Panel</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<div class="app-layout">
+
+    <aside class="sidebar sidebar-admin">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-cross">+</span>
+            </div>
+            <div class="sidebar-brand-text">
+                <span class="sidebar-brand-name">GOODLIFE</span>
+                <span class="sidebar-brand-sub">Admin Panel</span>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}"></div>
+            <div class="sidebar-user-info">
+                <span class="sidebar-user-name" th:text="${user.fullName}"></span>
+                <span class="sidebar-user-role">Administrator</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="sidebar-link active">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Dashboard
+            </a>
+            <a th:href="@{/admin/orders}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Manage Orders
+            </a>
+            <a th:href="@{/admin/medicines}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Medicines
+            </a>
+            <a th:href="@{/admin/prescriptions}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Prescriptions
+            </a>
+            <a th:href="@{/admin/users}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Users
+            </a>
+            <a th:href="@{/admin/medicines/new}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Add Medicine
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="sidebar-logout">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-header">
+            <div class="app-header-left">
+                <h1 class="app-header-title">Admin Dashboard</h1>
+                <p class="app-header-sub">GOODLIFE Pharmacy Management</p>
+            </div>
+            <a th:href="@{/admin/medicines/new}" class="btn btn-primary">Add Medicine</a>
+        </header>
+
+        <div class="app-content">
+
+            <div class="dash-stats dash-stats-wide">
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Total Orders</p>
+                    <p class="dash-stat-number" th:text="${totalOrders}"></p>
+                </div>
+                <div class="dash-stat-card dash-stat-warning">
+                    <p class="dash-stat-label">Pending Orders</p>
+                    <p class="dash-stat-number" th:text="${pendingOrders}"></p>
+                </div>
+                <div class="dash-stat-card dash-stat-success">
+                    <p class="dash-stat-label">Delivered</p>
+                    <p class="dash-stat-number" th:text="${deliveredOrders}"></p>
+                </div>
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Medicines</p>
+                    <p class="dash-stat-number" th:text="${totalMedicines}"></p>
+                </div>
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Customers</p>
+                    <p class="dash-stat-number" th:text="${totalCustomers}"></p>
+                </div>
+                <div class="dash-stat-card dash-stat-alert">
+                    <p class="dash-stat-label">Unverified Rx</p>
+                    <p class="dash-stat-number" th:text="${unverifiedPrescriptions}"></p>
+                </div>
+            </div>
+
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2>Recent Orders</h2>
+                    <a th:href="@{/admin/orders}" class="btn btn-sm btn-outline">View All</a>
+                </div>
+                <div th:if="${recentOrders.empty}" class="dash-empty">No orders yet.</div>
+                <table th:unless="${recentOrders.empty}" class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>District</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${recentOrders}">
+                            <td><strong th:text="${order.orderNumber}"></strong></td>
+                            <td th:text="${order.customer.fullName}"></td>
+                            <td th:text="${order.deliveryDistrict}"></td>
+                            <td th:text="'RWF ' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                            <td th:text="${order.paymentMethod.replace('_', ' ')}"></td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                                      th:text="${order.status.name().replace('_', ' ')}"></span>
+                            </td>
+                            <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dash-quick-links">
+                <a th:href="@{/admin/orders}" class="dash-quick-btn">Manage Orders</a>
+                <a th:href="@{/admin/prescriptions}" class="dash-quick-btn">Verify Prescriptions</a>
+                <a th:href="@{/admin/medicines}" class="dash-quick-btn">Medicine Catalogue</a>
+                <a th:href="@{/admin/users}" class="dash-quick-btn">Manage Users</a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

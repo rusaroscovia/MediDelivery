@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${medicine.name + ' | GOODLIFE Health and Beauty'}">Medicine Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">✚</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/orders/new}" class="nav-link">Order Now</a>
+                <a th:href="@{/dashboard}" class="nav-link">My Account</a>
+                <form th:action="@{/logout}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-outline-sm">Logout</button>
+                </form>
+            </sec:authorize>
+            <sec:authorize access="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-outline-sm">Login</a>
+                <a th:href="@{/register}" class="btn btn-primary-sm">Register</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="breadcrumb">
+            <a th:href="@{/medicines}">Medicines</a> &rsaquo; <span th:text="${medicine.name}"></span>
+        </div>
+
+        <div class="medicine-detail-grid">
+            <div class="medicine-detail-main">
+                <div class="medicine-detail-header">
+                    <div>
+                        <span class="medicine-category" th:text="${medicine.category.name().replace('_', ' ')}"></span>
+                        <span th:if="${medicine.requiresPrescription}" class="badge badge-rx">Prescription Required</span>
+                        <span th:unless="${medicine.requiresPrescription}" class="badge badge-otc">Over The Counter</span>
+                    </div>
+                    <h1 th:text="${medicine.name}"></h1>
+                    <p class="medicine-generic-large" th:text="'Generic: ' + ${medicine.genericName}"></p>
+                    <p class="medicine-form-strength" th:text="${medicine.dosageForm + ' | ' + medicine.strength}"></p>
+                </div>
+
+                <div class="detail-section">
+                    <h2>👨‍⚕️ Doctor's Description</h2>
+                    <p th:text="${medicine.doctorDescription}"></p>
+                </div>
+
+                <div class="detail-section">
+                    <h2>📋 Usage Instructions</h2>
+                    <p th:text="${medicine.usageInstructions}"></p>
+                </div>
+
+                <div class="detail-section" th:if="${medicine.sideEffects}">
+                    <h2>⚠️ Side Effects</h2>
+                    <p th:text="${medicine.sideEffects}"></p>
+                </div>
+
+                <div class="detail-section" th:if="${medicine.contraindications}">
+                    <h2>🚫 Contraindications</h2>
+                    <p th:text="${medicine.contraindications}"></p>
+                </div>
+            </div>
+
+            <div class="medicine-detail-sidebar">
+                <div class="order-card">
+                    <div class="order-card-price">
+                        <span class="price-label">Price</span>
+                        <span class="price-value" th:text="'RWF ' + ${#numbers.formatDecimal(medicine.price, 0, 'COMMA', 0, 'POINT')}"></span>
+                    </div>
+                    <div class="order-card-info">
+                        <div class="info-row">
+                            <span>Manufacturer</span>
+                            <strong th:text="${medicine.manufacturer}"></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Form</span>
+                            <strong th:text="${medicine.dosageForm}"></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Strength</span>
+                            <strong th:text="${medicine.strength}"></strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Availability</span>
+                            <strong class="text-green" th:if="${medicine.available}">In Stock</strong>
+                            <strong class="text-red" th:unless="${medicine.available}">Out of Stock</strong>
+                        </div>
+                        <div class="info-row" th:if="${medicine.requiresPrescription}">
+                            <span>Prescription</span>
+                            <strong class="text-orange">Required</strong>
+                        </div>
+                    </div>
+                    <sec:authorize access="isAuthenticated()">
+                        <a th:href="@{/orders/new(medicineId=${medicine.id})}" class="btn btn-primary btn-full">
+                            Order This Medicine
+                        </a>
+                    </sec:authorize>
+                    <sec:authorize access="isAnonymous()">
+                        <a th:href="@{/login}" class="btn btn-primary btn-full">Login to Order</a>
+                    </sec:authorize>
+                    <div th:if="${medicine.requiresPrescription}" class="prescription-notice">
+                        <p>⚕️ This medicine requires a valid prescription. Please <a th:href="@{/prescriptions/new}">upload your prescription</a> before ordering.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda. All rights reserved.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

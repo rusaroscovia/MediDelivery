@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicines | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">✚</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/medicines}" class="nav-link active">Medicines</a>
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/orders/new}" class="nav-link">Order Now</a>
+                <a th:href="@{/prescriptions}" class="nav-link">Prescriptions</a>
+                <a th:href="@{/dashboard}" class="nav-link">My Account</a>
+                <sec:authorize access="hasRole('ADMIN')">
+                    <a th:href="@{/admin}" class="nav-link nav-admin">Admin</a>
+                </sec:authorize>
+                <form th:action="@{/logout}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-outline-sm">Logout</button>
+                </form>
+            </sec:authorize>
+            <sec:authorize access="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-outline-sm">Login</a>
+                <a th:href="@{/register}" class="btn btn-primary-sm">Register</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1>Our Medicines</h1>
+            <p>Browse our complete catalogue of authentic medicines</p>
+        </div>
+
+        <div class="search-filter-bar">
+            <form th:action="@{/medicines}" method="get" class="search-form">
+                <input type="text" name="search" class="form-control search-input"
+                       placeholder="Search by medicine name or generic name..."
+                       th:value="${searchQuery}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+            <div class="category-filters">
+                <a th:href="@{/medicines}" class="filter-btn" th:classappend="${selectedCategory == null and searchQuery == null} ? 'active' : ''">All</a>
+                <a th:each="cat : ${categories}"
+                   th:href="@{/medicines(category=${cat.name()})}"
+                   th:text="${cat.name().replace('_', ' ')}"
+                   class="filter-btn"
+                   th:classappend="${selectedCategory == cat.name()} ? 'active' : ''"></a>
+            </div>
+        </div>
+
+        <div th:if="${medicines.empty}" class="empty-state">
+            <p>No medicines found. Try a different search term.</p>
+            <a th:href="@{/medicines}" class="btn btn-outline">View All Medicines</a>
+        </div>
+
+        <div class="medicines-grid" th:unless="${medicines.empty}">
+            <div th:each="medicine : ${medicines}" class="medicine-card">
+                <div class="medicine-card-header">
+                    <span class="medicine-category" th:text="${medicine.category.name().replace('_', ' ')}"></span>
+                    <span th:if="${medicine.requiresPrescription}" class="badge badge-rx">Rx Required</span>
+                    <span th:unless="${medicine.requiresPrescription}" class="badge badge-otc">OTC</span>
+                </div>
+                <h3 class="medicine-name" th:text="${medicine.name}"></h3>
+                <p class="medicine-generic" th:text="${medicine.genericName}"></p>
+                <p class="medicine-strength" th:text="${medicine.dosageForm + ' | ' + medicine.strength}"></p>
+                <p class="medicine-desc" th:text="${#strings.abbreviate(medicine.doctorDescription, 120)}"></p>
+                <div class="medicine-footer">
+                    <span class="medicine-price" th:text="'RWF ' + ${#numbers.formatDecimal(medicine.price, 0, 'COMMA', 0, 'POINT')}"></span>
+                    <div class="medicine-actions">
+                        <a th:href="@{/medicines/{id}(id=${medicine.id})}" class="btn btn-sm btn-outline">Details</a>
+                        <a th:href="@{/orders/new(medicineId=${medicine.id})}" class="btn btn-sm btn-primary">Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda. All rights reserved.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+<nav class="navbar navbar-admin">
+    <div class="container nav-container">
+        <a th:href="@{/admin}" class="nav-brand">
+            <span class="logo-badge logo-badge-admin"><span class="logo-ring"><span class="logo-cross">+</span></span></span><span class="logo-text"><span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span><span class="logo-subtitle logo-subtitle-admin">Admin Panel</span></span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/admin/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/admin/orders}" class="nav-link">Orders</a>
+            <a th:href="@{/admin/prescriptions}" class="nav-link active">Prescriptions</a>
+            <a th:href="@{/admin/users}" class="nav-link">Users</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <h1>Prescription Verification</h1>
+            <p>Review and verify customer prescriptions</p>
+        </div>
+
+        <div th:if="${prescriptions.empty}" class="empty-state">
+            <p>No prescriptions submitted yet.</p>
+        </div>
+
+        <div th:unless="${prescriptions.empty}" class="prescriptions-admin-grid">
+            <div th:each="rx : ${prescriptions}" class="prescription-admin-card"
+                 th:classappend="${rx.verified} ? 'verified' : 'pending'">
+                <div class="prescription-admin-header">
+                    <div>
+                        <h3 th:text="'Dr. ' + ${rx.doctorName}"></h3>
+                        <p th:text="${rx.hospitalClinic}"></p>
+                        <small th:text="'Patient: ' + ${rx.customer.fullName} + ' | ' + ${rx.customer.phone}"></small>
+                    </div>
+                    <span th:if="${rx.verified}" class="badge badge-otc">✓ Verified</span>
+                    <span th:unless="${rx.verified}" class="badge badge-rx">Pending</span>
+                </div>
+                <div class="prescription-admin-body">
+                    <p th:text="${rx.prescriptionDetails}"></p>
+                </div>
+                <div class="prescription-admin-footer">
+                    <span th:text="'Issued: ' + ${#temporals.format(rx.prescriptionDate, 'dd MMM yyyy')}"></span>
+                    <span th:text="'Expires: ' + ${#temporals.format(rx.expiryDate, 'dd MMM yyyy')}"></span>
+                    <form th:unless="${rx.verified}"
+                          th:action="@{/admin/prescriptions/{id}/verify(id=${rx.id})}"
+                          method="post" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-primary">Verify Prescription</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda — Admin Panel</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

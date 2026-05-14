@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place Order | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">✚</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/orders/new}" class="nav-link active">Order Now</a>
+            <a th:href="@{/dashboard}" class="nav-link">My Account</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1>Place New Order</h1>
+            <p>Select medicines and provide your delivery details</p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/orders/place}" method="post" class="order-form">
+
+            <div class="order-form-section">
+                <h2>Select Medicines</h2>
+                <p class="section-hint">Choose the medicines you need and specify quantities</p>
+                <div class="medicines-select-grid">
+                    <div th:each="medicine : ${medicines}" class="medicine-select-card" th:id="'card-' + ${medicine.id}">
+                        <input type="hidden" th:name="medicineIds" th:value="${medicine.id}">
+                        <div class="medicine-select-info">
+                            <div class="medicine-select-header">
+                                <span class="medicine-category" th:text="${medicine.category.name().replace('_', ' ')}"></span>
+                                <span th:if="${medicine.requiresPrescription}" class="badge badge-rx">Rx</span>
+                            </div>
+                            <h4 th:text="${medicine.name}"></h4>
+                            <p th:text="${medicine.dosageForm + ' | ' + medicine.strength}"></p>
+                            <strong th:text="'RWF ' + ${#numbers.formatDecimal(medicine.price, 0, 'COMMA', 0, 'POINT')}"></strong>
+                        </div>
+                        <div class="quantity-control">
+                            <label>Qty</label>
+                            <input type="number" th:name="quantities" value="0" min="0" max="100"
+                                   class="qty-input"
+                                   th:classappend="${medicine.id == selectedMedicineId} ? 'qty-selected' : ''"
+                                   th:value="${medicine.id == selectedMedicineId} ? 1 : 0"
+                                   onchange="updateOrderSummary()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-form-section">
+                <h2>Delivery Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <input type="text" name="deliveryAddress" class="form-control"
+                               th:value="${user.address}" placeholder="Street address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>District</label>
+                        <select name="deliveryDistrict" class="form-control" required>
+                            <option value="">Select District</option>
+                            <option value="Kigali" th:selected="${user.district == 'Kigali'}">Kigali</option>
+                            <option value="Gasabo" th:selected="${user.district == 'Gasabo'}">Gasabo</option>
+                            <option value="Kicukiro" th:selected="${user.district == 'Kicukiro'}">Kicukiro</option>
+                            <option value="Nyarugenge" th:selected="${user.district == 'Nyarugenge'}">Nyarugenge</option>
+                            <option value="Bugesera">Bugesera</option>
+                            <option value="Musanze">Musanze</option>
+                            <option value="Rubavu">Rubavu</option>
+                            <option value="Huye">Huye</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Sector</label>
+                    <input type="text" name="deliverySector" class="form-control"
+                           th:value="${user.sector}" placeholder="e.g. Remera" required>
+                </div>
+                <div class="form-group">
+                    <label>Prescription Note (if applicable)</label>
+                    <textarea name="prescriptionNote" class="form-control" rows="3"
+                              placeholder="Enter prescription details from your doctor, or reference your uploaded prescription..."></textarea>
+                </div>
+            </div>
+
+            <div class="order-form-section">
+                <h2>Payment Method</h2>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="MTN_MOMO" checked>
+                        <span class="payment-label">
+                            <span class="payment-icon">📱</span>
+                            <span>MTN Mobile Money</span>
+                        </span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="AIRTEL_MONEY">
+                        <span class="payment-label">
+                            <span class="payment-icon">📱</span>
+                            <span>Airtel Money</span>
+                        </span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="CASH_ON_DELIVERY">
+                        <span class="payment-label">
+                            <span class="payment-icon">💵</span>
+                            <span>Cash on Delivery</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="order-summary-bar">
+                <div class="summary-info">
+                    <span>Estimated Delivery: <strong>Within 2 hours</strong></span>
+                    <span>Delivery Fee: <strong>RWF 500 - 1,500</strong></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Confirm Order</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda. All rights reserved.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">+</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/dashboard}" class="btn btn-outline-sm">Go to Dashboard</a>
+            </sec:authorize>
+            <sec:authorize access="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-outline-sm">Login</a>
+            </sec:authorize>
+        </div>
+    </div>
+</nav>
+
+<main>
+
+    <section class="lp-hero">
+        <div class="container lp-hero-inner">
+            <p class="lp-tag">RWANDA'S TRUSTED PHARMACY</p>
+            <h1 class="lp-title">Get Your Medicines<br>Delivered to Your Door</h1>
+            <p class="lp-desc">GOODLIFE Health and Beauty brings authentic, pharmacist-verified medicines directly to your location across Rwanda. Fast, safe, and affordable.</p>
+        </div>
+    </section>
+
+    <section class="lp-roles">
+        <div class="container lp-roles-inner">
+            <div class="lp-role-card">
+                <div class="lp-role-icon lp-icon-customer">C</div>
+                <h2>Customer</h2>
+                <p>Register, browse medicines, upload prescriptions, place orders, and track your delivery in real time.</p>
+                <a th:href="@{/register}" class="btn btn-primary btn-full">Register as Customer</a>
+            </div>
+            <div class="lp-role-card">
+                <div class="lp-role-icon lp-icon-pharmacist">P</div>
+                <h2>Pharmacist</h2>
+                <p>Verify prescriptions, manage the medicine catalogue, approve orders, and oversee deliveries.</p>
+                <a th:href="@{/login}" class="btn btn-outline btn-full">Pharmacist Login</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="lp-footer">
+    <div class="container lp-footer-inner">
+        <span>2026 GOODLIFE Health and Beauty Rwanda</span>
+        <span>KG 7 Ave, Kigali &nbsp;|&nbsp; +250 788 000 000 &nbsp;|&nbsp; info@goodlife.rw</span>
+    </div>
+</footer>
+
+</body>
+</html>

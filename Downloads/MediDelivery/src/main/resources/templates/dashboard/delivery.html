@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<div class="app-layout">
+
+    <aside class="sidebar sidebar-delivery">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-cross">+</span>
+            </div>
+            <div class="sidebar-brand-text">
+                <span class="sidebar-brand-name">GOODLIFE</span>
+                <span class="sidebar-brand-sub">Delivery Agent</span>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}"></div>
+            <div class="sidebar-user-info">
+                <span class="sidebar-user-name" th:text="${user.fullName}"></span>
+                <span class="sidebar-user-role">Delivery Agent</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/delivery/active}" class="sidebar-link active">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Active Deliveries
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="sidebar-logout">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-header">
+            <div class="app-header-left">
+                <h1 class="app-header-title">Delivery Dashboard</h1>
+                <p class="app-header-sub" th:text="'Welcome, ' + ${user.fullName}"></p>
+            </div>
+        </header>
+
+        <div class="app-content">
+
+            <div class="dash-stats">
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Active Deliveries</p>
+                    <p class="dash-stat-number" th:text="${activeDeliveries.size()}"></p>
+                </div>
+                <div class="dash-stat-card dash-stat-success">
+                    <p class="dash-stat-label">Completed Today</p>
+                    <p class="dash-stat-number" th:text="${completedToday}"></p>
+                </div>
+            </div>
+
+            <div class="dash-panel">
+                <div class="dash-panel-header">
+                    <h2>Orders Out for Delivery</h2>
+                </div>
+                <div th:if="${activeDeliveries.empty}" class="dash-empty">
+                    No active deliveries at the moment.
+                </div>
+                <table th:unless="${activeDeliveries.empty}" class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Address</th>
+                            <th>District</th>
+                            <th>Phone</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${activeDeliveries}">
+                            <td><strong th:text="${order.orderNumber}"></strong></td>
+                            <td th:text="${order.customer.fullName}"></td>
+                            <td th:text="${order.deliveryAddress}"></td>
+                            <td th:text="${order.deliveryDistrict}"></td>
+                            <td th:text="${order.customer.phone}"></td>
+                            <td>
+                                <form th:action="@{/delivery/complete/{id}(id=${order.id})}" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-xs btn-primary">Mark Delivered</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

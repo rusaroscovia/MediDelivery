@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-header">
+            <a th:href="@{/}" class="auth-brand">
+                <span class="auth-logo-badge">
+                    <span class="auth-logo-ring">
+                        <span class="auth-logo-cross">✚</span>
+                    </span>
+                </span>
+                <span class="logo-text">
+                    <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                    <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+                </span>
+            </a>
+            <h1>Create Your Account</h1>
+            <p>Join GOODLIFE and get medicines delivered to your door</p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/register}" method="post" th:object="${registrationDto}" class="auth-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                           placeholder="Jean Pierre Uwimana" required>
+                    <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" th:field="*{phone}" class="form-control"
+                           placeholder="+250 788 000 000" required>
+                    <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       placeholder="your@email.rw" required>
+                <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{password}" class="form-control"
+                       placeholder="Minimum 6 characters" required>
+                <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label for="address">Delivery Address</label>
+                <input type="text" id="address" th:field="*{address}" class="form-control"
+                       placeholder="KG 7 Ave, House No. 12" required>
+                <span th:if="${#fields.hasErrors('address')}" th:errors="*{address}" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="district">District</label>
+                    <select id="district" th:field="*{district}" class="form-control" required>
+                        <option value="">Select District</option>
+                        <option value="Kigali">Kigali</option>
+                        <option value="Gasabo">Gasabo</option>
+                        <option value="Kicukiro">Kicukiro</option>
+                        <option value="Nyarugenge">Nyarugenge</option>
+                        <option value="Bugesera">Bugesera</option>
+                        <option value="Musanze">Musanze</option>
+                        <option value="Rubavu">Rubavu</option>
+                        <option value="Huye">Huye</option>
+                        <option value="Muhanga">Muhanga</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span th:if="${#fields.hasErrors('district')}" th:errors="*{district}" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="sector">Sector</label>
+                    <input type="text" id="sector" th:field="*{sector}" class="form-control"
+                           placeholder="e.g. Remera" required>
+                    <span th:if="${#fields.hasErrors('sector')}" th:errors="*{sector}" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="role">Account Type</label>
+                <select id="role" th:field="*{role}" class="form-control" required>
+                    <option value="">Select Role</option>
+                    <option value="CUSTOMER">Customer</option>
+                    <option value="ADMIN">Pharmacist / Admin</option>
+                    <option value="DELIVERY_AGENT">Delivery Agent</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a th:href="@{/login}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">✚</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/orders/new}" class="nav-link">Order Now</a>
+            <a th:href="@{/prescriptions}" class="nav-link">Prescriptions</a>
+            <a th:href="@{/dashboard}" class="nav-link active">My Account</a>
+            <sec:authorize access="hasRole('ADMIN')">
+                <a th:href="@{/admin}" class="nav-link nav-admin">Admin</a>
+            </sec:authorize>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome, <span th:text="${user.fullName}"></span></h1>
+                <p th:text="'📍 ' + ${user.address} + ', ' + ${user.sector} + ', ' + ${user.district}"></p>
+            </div>
+            <a th:href="@{/orders/new}" class="btn btn-primary">+ New Order</a>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <span class="stat-number" th:text="${orders.size()}"></span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-number" th:text="${activeOrderCount}"></span>
+                    <span class="stat-label">Active Orders</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-info">
+                    <span class="stat-number" th:text="${prescriptions.size()}"></span>
+                    <span class="stat-label">Prescriptions</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2>Recent Orders</h2>
+                    <a th:href="@{/orders}" class="btn btn-sm btn-outline">View All</a>
+                </div>
+                <div th:if="${orders.empty}" class="empty-state-sm">
+                    <p>No orders yet. <a th:href="@{/orders/new}">Place your first order</a></p>
+                </div>
+                <div th:unless="${orders.empty}" class="orders-list">
+                    <div th:each="order, iter : ${orders}" th:if="${iter.index < 5}" class="order-row">
+                        <div class="order-row-info">
+                            <strong th:text="${order.orderNumber}"></strong>
+                            <span th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></span>
+                        </div>
+                        <div class="order-row-status">
+                            <span class="status-badge"
+                                  th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                                  th:text="${order.status.name().replace('_', ' ')}"></span>
+                        </div>
+                        <div class="order-row-amount">
+                            <span th:text="'RWF ' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></span>
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-xs btn-outline">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2>My Prescriptions</h2>
+                    <a th:href="@{/prescriptions/new}" class="btn btn-sm btn-primary">+ Add</a>
+                </div>
+                <div th:if="${prescriptions.empty}" class="empty-state-sm">
+                    <p>No prescriptions. <a th:href="@{/prescriptions/new}">Upload one</a></p>
+                </div>
+                <div th:unless="${prescriptions.empty}" class="prescriptions-list">
+                    <div th:each="rx, iter : ${prescriptions}" th:if="${iter.index < 5}" class="rx-row">
+                        <div class="rx-row-info">
+                            <strong th:text="'Dr. ' + ${rx.doctorName}"></strong>
+                            <span th:text="${rx.hospitalClinic}"></span>
+                        </div>
+                        <div>
+                            <span th:if="${rx.verified}" class="badge badge-otc">Verified</span>
+                            <span th:unless="${rx.verified}" class="badge badge-rx">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="quick-actions-grid">
+                <a th:href="@{/medicines}" class="quick-action-card">
+                    <span class="qa-icon">💊</span>
+                    <span>Browse Medicines</span>
+                </a>
+                <a th:href="@{/orders/new}" class="quick-action-card">
+                    <span class="qa-icon">🛒</span>
+                    <span>Place Order</span>
+                </a>
+                <a th:href="@{/prescriptions/new}" class="quick-action-card">
+                    <span class="qa-icon">📋</span>
+                    <span>Upload Prescription</span>
+                </a>
+                <a th:href="@{/orders}" class="quick-action-card">
+                    <span class="qa-icon">📦</span>
+                    <span>Track Orders</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda. All rights reserved.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="login-body">
+
+<div class="login-page">
+
+    <div class="login-brand">
+        <a th:href="@{/}" class="login-logo-link">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">+</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title login-logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle login-logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+    </div>
+
+    <div class="login-card">
+        <h2 class="login-card-title">Welcome Back</h2>
+        <p class="login-card-sub">Sign in to access your dashboard</p>
+
+        <div th:if="${param.error}" class="login-alert login-alert-error">
+            Invalid email or password. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="login-alert login-alert-success">
+            You have been signed out successfully.
+        </div>
+        <div th:if="${successMessage}" class="login-alert login-alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{/login}" method="post" class="login-form">
+            <div class="login-field">
+                <label for="username">Email</label>
+                <input type="email" id="username" name="username" class="login-input"
+                       placeholder="your@email.rw" required autofocus>
+            </div>
+            <div class="login-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="login-input"
+                       placeholder="Enter your password" required>
+            </div>
+            <div class="login-field">
+                <label for="roleHint">Role</label>
+                <select id="roleHint" class="login-input login-select">
+                    <option value="">Customer</option>
+                    <option value="">Pharmacist / Admin</option>
+                    <option value="">Delivery Agent</option>
+                </select>
+            </div>
+            <button type="submit" class="login-btn">Sign In</button>
+        </form>
+
+        <div class="login-footer">
+            Don't have an account? <a th:href="@{/register}">Register here</a>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

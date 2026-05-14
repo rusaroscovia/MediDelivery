@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-cross">+</span>
+            </div>
+            <div class="sidebar-brand-text">
+                <span class="sidebar-brand-name">GOODLIFE</span>
+                <span class="sidebar-brand-sub">Health and Beauty</span>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}"></div>
+            <div class="sidebar-user-info">
+                <span class="sidebar-user-name" th:text="${user.fullName}"></span>
+                <span class="sidebar-user-role">Customer</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="sidebar-link active">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Dashboard
+            </a>
+            <a th:href="@{/medicines}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Browse Medicines
+            </a>
+            <a th:href="@{/orders/new}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Place Order
+            </a>
+            <a th:href="@{/orders}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                My Orders
+            </a>
+            <a th:href="@{/prescriptions}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Prescriptions
+            </a>
+            <a th:href="@{/prescriptions/new}" class="sidebar-link">
+                <span class="sidebar-link-icon">&#9632;</span>
+                Upload Prescription
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="sidebar-logout">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-header">
+            <div class="app-header-left">
+                <h1 class="app-header-title">Dashboard</h1>
+                <p class="app-header-sub" th:text="${user.district + ', ' + user.sector}"></p>
+            </div>
+            <a th:href="@{/orders/new}" class="btn btn-primary">New Order</a>
+        </header>
+
+        <div class="app-content">
+
+            <div class="dash-stats">
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Total Orders</p>
+                    <p class="dash-stat-number" th:text="${orders.size()}"></p>
+                </div>
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Active Orders</p>
+                    <p class="dash-stat-number" th:text="${activeOrderCount}"></p>
+                </div>
+                <div class="dash-stat-card">
+                    <p class="dash-stat-label">Prescriptions</p>
+                    <p class="dash-stat-number" th:text="${prescriptions.size()}"></p>
+                </div>
+            </div>
+
+            <div class="dash-grid">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h2>Recent Orders</h2>
+                        <a th:href="@{/orders}" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div th:if="${orders.empty}" class="dash-empty">
+                        No orders yet. <a th:href="@{/orders/new}">Place your first order</a>
+                    </div>
+                    <table th:unless="${orders.empty}" class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order, i : ${orders}" th:if="${i.index < 5}">
+                                <td th:text="${order.orderNumber}"></td>
+                                <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                                <td th:text="'RWF ' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                                <td>
+                                    <span class="status-badge"
+                                          th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                                          th:text="${order.status.name().replace('_', ' ')}"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h2>My Prescriptions</h2>
+                        <a th:href="@{/prescriptions/new}" class="btn btn-sm btn-primary">Add New</a>
+                    </div>
+                    <div th:if="${prescriptions.empty}" class="dash-empty">
+                        No prescriptions yet. <a th:href="@{/prescriptions/new}">Upload one</a>
+                    </div>
+                    <div th:unless="${prescriptions.empty}" class="dash-rx-list">
+                        <div th:each="rx, i : ${prescriptions}" th:if="${i.index < 5}" class="dash-rx-row">
+                            <div class="dash-rx-info">
+                                <strong th:text="'Dr. ' + ${rx.doctorName}"></strong>
+                                <span th:text="${rx.hospitalClinic}"></span>
+                            </div>
+                            <span th:if="${rx.verified}" class="badge badge-otc">Verified</span>
+                            <span th:unless="${rx.verified}" class="badge badge-rx">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

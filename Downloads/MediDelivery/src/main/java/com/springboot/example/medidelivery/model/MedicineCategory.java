@@ -1,0 +1,17 @@
+package com.springboot.example.medidelivery.model;
+
+public enum MedicineCategory {
+    ANTIBIOTICS,
+    ANALGESICS,
+    ANTIHYPERTENSIVES,
+    ANTIDIABETICS,
+    VITAMINS_SUPPLEMENTS,
+    ANTIPARASITICS,
+    ANTIFUNGALS,
+    ANTIVIRALS,
+    CARDIOVASCULAR,
+    RESPIRATORY,
+    GASTROINTESTINAL,
+    DERMATOLOGY,
+    OTHER
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+<nav class="navbar navbar-admin">
+    <div class="container nav-container">
+        <a th:href="@{/admin}" class="nav-brand">
+            <span class="logo-badge logo-badge-admin"><span class="logo-ring"><span class="logo-cross">+</span></span></span><span class="logo-text"><span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span><span class="logo-subtitle logo-subtitle-admin">Admin Panel</span></span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/admin/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/admin/orders}" class="nav-link active">Orders</a>
+            <a th:href="@{/admin/prescriptions}" class="nav-link">Prescriptions</a>
+            <a th:href="@{/admin/users}" class="nav-link">Users</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <h1>All Orders</h1>
+            <span th:text="${orders.size() + ' total orders'}"></span>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>District</th>
+                    <th>Total (RWF)</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td><strong th:text="${order.orderNumber}"></strong></td>
+                    <td th:text="${order.customer.fullName}"></td>
+                    <td th:text="${order.customer.phone}"></td>
+                    <td th:text="${order.deliveryDistrict}"></td>
+                    <td th:text="${#numbers.formatDecimal(order.totalAmount.add(order.deliveryFee), 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${order.paymentMethod.replace('_', ' ')}"></td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                              th:text="${order.status.name().replace('_', ' ')}"></span>
+                    </td>
+                    <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                    <td>
+                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="inline-form">
+                            <select name="status" class="form-control-sm">
+                                <option th:each="s : ${statuses}"
+                                        th:value="${s.name()}"
+                                        th:text="${s.name().replace('_', ' ')}"
+                                        th:selected="${order.status == s}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-xs btn-primary">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda — Admin Panel</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

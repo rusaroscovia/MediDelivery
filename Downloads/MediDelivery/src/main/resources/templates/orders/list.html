@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | GOODLIFE Health and Beauty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="logo-badge">
+                <span class="logo-ring">
+                    <span class="logo-cross">✚</span>
+                </span>
+            </span>
+            <span class="logo-text">
+                <span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span>
+                <span class="logo-subtitle">FARUMASI UBWIZA N'UBUZIMA</span>
+            </span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/medicines}" class="nav-link">Medicines</a>
+            <a th:href="@{/orders/new}" class="nav-link">Order Now</a>
+            <a th:href="@{/orders}" class="nav-link active">My Orders</a>
+            <a th:href="@{/dashboard}" class="nav-link">My Account</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1>My Orders</h1>
+            <a th:href="@{/orders/new}" class="btn btn-primary">+ New Order</a>
+        </div>
+
+        <div th:if="${orders.empty}" class="empty-state">
+            <div class="empty-icon">📦</div>
+            <h3>No orders yet</h3>
+            <p>You haven't placed any orders. Browse our medicines and place your first order.</p>
+            <a th:href="@{/medicines}" class="btn btn-primary">Browse Medicines</a>
+        </div>
+
+        <div th:unless="${orders.empty}" class="orders-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td><strong th:text="${order.orderNumber}"></strong></td>
+                        <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                        <td th:text="${order.items.size() + ' item(s)'}"></td>
+                        <td th:text="'RWF ' + ${#numbers.formatDecimal(order.totalAmount.add(order.deliveryFee), 0, 'COMMA', 0, 'POINT')}"></td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${'status-' + order.status.name().toLowerCase()}"
+                                  th:text="${order.status.name().replace('_', ' ')}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-xs btn-outline">View</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda. All rights reserved.</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+

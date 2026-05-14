@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Medicines | Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3)}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+<nav class="navbar navbar-admin">
+    <div class="container nav-container">
+        <a th:href="@{/admin}" class="nav-brand">
+            <span class="logo-badge logo-badge-admin"><span class="logo-ring"><span class="logo-cross">+</span></span></span><span class="logo-text"><span class="logo-title">GOODLIFE HEALTH AND BEAUTY</span><span class="logo-subtitle logo-subtitle-admin">Admin Panel</span></span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/admin}" class="nav-link">Dashboard</a>
+            <a th:href="@{/admin/medicines}" class="nav-link active">Medicines</a>
+            <a th:href="@{/admin/orders}" class="nav-link">Orders</a>
+            <a th:href="@{/admin/prescriptions}" class="nav-link">Prescriptions</a>
+            <a th:href="@{/admin/users}" class="nav-link">Users</a>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-outline-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <h1>Medicines Catalogue</h1>
+            <a th:href="@{/admin/medicines/new}" class="btn btn-primary">+ Add Medicine</a>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Generic Name</th>
+                    <th>Category</th>
+                    <th>Form / Strength</th>
+                    <th>Price (RWF)</th>
+                    <th>Stock</th>
+                    <th>Rx</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="medicine : ${medicines}">
+                    <td><strong th:text="${medicine.name}"></strong></td>
+                    <td th:text="${medicine.genericName}"></td>
+                    <td th:text="${medicine.category.name().replace('_', ' ')}"></td>
+                    <td th:text="${medicine.dosageForm + ' / ' + medicine.strength}"></td>
+                    <td th:text="${#numbers.formatDecimal(medicine.price, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${medicine.stockQuantity}"></td>
+                    <td>
+                        <span th:if="${medicine.requiresPrescription}" class="badge badge-rx">Yes</span>
+                        <span th:unless="${medicine.requiresPrescription}" class="badge badge-otc">No</span>
+                    </td>
+                    <td>
+                        <span th:if="${medicine.available}" class="badge badge-otc">Active</span>
+                        <span th:unless="${medicine.available}" class="badge badge-rx">Inactive</span>
+                    </td>
+                    <td class="table-actions">
+                        <a th:href="@{/admin/medicines/edit/{id}(id=${medicine.id})}" class="btn btn-xs btn-outline">Edit</a>
+                        <form th:action="@{/admin/medicines/delete/{id}(id=${medicine.id})}" method="post" style="display:inline"
+                              onsubmit="return confirm('Delete this medicine?')">
+                            <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-bottom">
+        <p>© 2026 GOODLIFE Pharmacy Rwanda — Admin Panel</p>
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
+
